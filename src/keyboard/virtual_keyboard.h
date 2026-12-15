@@ -10,8 +10,9 @@
 typedef enum {
   PICTRL_BACKEND_UINPUT,
 #ifdef PICTRL_XDO
-  PICTRL_BACKEND_XDO
+  PICTRL_BACKEND_XDO,
 #endif
+  PICTRL_BACKEND_COUNT
 } BackendType;
 
 typedef union {

@@ -2,19 +2,23 @@
 
 #include "logging/logger.h"
 #include "serde/mouse.h"
+#include "util.h"
 
 #include "keyboard/backend/uinput.h"
 #ifdef PICTRL_XDO
   #include "keyboard/backend/xdo.h"
 #endif // PICTRL_XDO
 
+#include <assert.h>
 #include <stdlib.h>
 
-static const char *BACKEND_NAMES[] = {"uinput",
+static const char *BACKEND_NAMES[] = {
+    [PICTRL_BACKEND_UINPUT] = "uinput",
 #ifdef PICTRL_XDO
-                                      "xdo"
+    [PICTRL_BACKEND_XDO]    = "xdo",
 #endif
 };
+static_assert(PICTRL_SIZE(BACKEND_NAMES) == PICTRL_BACKEND_COUNT, "There does not exist a name for each backend type.");
 
 const char *pictrl_backend_name(BackendType backend_type) {
   return BACKEND_NAMES[backend_type];
@@ -67,6 +71,8 @@ void pictrl_keyboard_free(Keyboard *keyboard) {
     pictrl_xdo_backend_free(keyboard->backend.xdo);
     break;
 #endif
+  default:
+    break;
   }
   free(keyboard);
   pictrl_log_debug("Destroyed keyboard\n");
@@ -86,6 +92,8 @@ void pictrl_handle_mouse_click(Keyboard *keyboard, Message *msg) {
     pictrl_xdo_click_mouse(keyboard->backend.xdo, mouse_buttons);
     break;
 #endif
+  default:
+    break;
   }
 }
 
@@ -101,6 +109,8 @@ void pictrl_handle_mouse_move(Keyboard *keyboard, Message *msg) {
     pictrl_xdo_move_mouse_rel(keyboard->backend.xdo, coords);
     break;
 #endif
+  default:
+    break;
   }
 }
 
@@ -114,6 +124,8 @@ void pictrl_handle_text(Keyboard *keyboard, Message *msg) {
     pictrl_xdo_print_str(keyboard->backend.xdo, msg);
     break;
 #endif
+  default:
+    break;
   }
 }
 
@@ -127,5 +139,7 @@ void pictrl_handle_keysym(Keyboard *keyboard, Message *msg) {
     pictrl_xdo_type_keysym(keyboard->backend.xdo, msg);
     break;
 #endif
+  default:
+    break;
   }
 }
