@@ -25,7 +25,7 @@ static uv_mutex_t log_mutex;
 static Pool msg_pool;
 static Queue msg_queue;
 static uv_thread_t log_thread;
-static atomic_bool is_running = ATOMIC_VAR_INIT(false);
+static atomic_bool is_running = false;
 static const char *log_level_names[] = {
     "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL",
 };
