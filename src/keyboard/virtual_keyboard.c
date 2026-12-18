@@ -15,10 +15,11 @@
 static const char *BACKEND_NAMES[] = {
     [PICTRL_BACKEND_UINPUT] = "uinput",
 #ifdef PICTRL_XDO
-    [PICTRL_BACKEND_XDO]    = "xdo",
+    [PICTRL_BACKEND_XDO] = "xdo",
 #endif
 };
-static_assert(PICTRL_SIZE(BACKEND_NAMES) == PICTRL_BACKEND_COUNT, "There does not exist a name for each backend type.");
+static_assert(PICTRL_SIZE(BACKEND_NAMES) == PICTRL_BACKEND_COUNT,
+              "There does not exist a name for each backend type.");
 
 const char *pictrl_backend_name(BackendType backend_type) {
   return BACKEND_NAMES[backend_type];
