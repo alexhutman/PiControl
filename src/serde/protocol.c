@@ -3,6 +3,7 @@
 #include "logging/logger.h"
 #include "model/protocol.h"
 
+#include <assert.h>
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -18,8 +19,8 @@ int pictrl_initialize_deserializer(MsgDeserializer *des) {
 
 int pictrl_deserialize_network_data(MsgDeserializer *des) {
   const uint8_t payload_size = des->in.rx_buffer[1];
-  const size_t expected_wire_size =
-      sizeof(des->out.msg.header.cmd) + sizeof(des->out.msg.header.payload_size) + payload_size;
+  const size_t expected_wire_size = PICTRL_HEADER_SIZE + payload_size;
+  assert(expected_wire_size <= MAX_PICTRL_MSG_SIZE && "Message received from wire is too large");
   if (des->in.rx_buffered_bytes != expected_wire_size) {
     pictrl_log_warn("Transmission struct size mismatch. Got %zu bytes, expected %zu\n",
                     des->in.rx_buffered_bytes, expected_wire_size);
@@ -28,11 +29,9 @@ int pictrl_deserialize_network_data(MsgDeserializer *des) {
 
   size_t offset = 0;
 
-  uint8_t cmd;
-  memcpy(&cmd, &des->in.rx_buffer[offset], sizeof(cmd));
   // Handle endianness here if struct winds up containing multi-byte members
   // (e.g. out->some_uint32_t_member = ntohl(some_uint32_t_member);
-  des->out.msg.header.cmd = cmd;
+  des->out.msg.header.cmd = des->in.rx_buffer[offset];
   offset += sizeof(des->out.msg.header.cmd);
 
   des->out.msg.header.payload_size = payload_size;
