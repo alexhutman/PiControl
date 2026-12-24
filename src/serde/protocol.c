@@ -9,14 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-int pictrl_initialize_deserializer(MsgDeserializer *des) {
-  if (!des)
-    return -1;
-
-  des->in.rx_buffered_bytes = 0;
-  return 0;
-}
-
 int pictrl_deserialize_network_data(MsgDeserializer *des) {
   const uint8_t payload_size = des->in.rx_buffer[1];
   const size_t expected_wire_size = PICTRL_HEADER_SIZE + payload_size;

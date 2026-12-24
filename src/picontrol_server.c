@@ -19,15 +19,10 @@
   #define KEYBOARD_BACKEND PICTRL_BACKEND_UINPUT
 #endif // PICTRL_XDO
 
-static int init_deserializer(void *item, void *user_data) {
-  (void)user_data;
-  return pictrl_initialize_deserializer((MsgDeserializer *)item);
-}
-
 static bool initialize_state(Runtime *state) {
   void *usr_data = NULL;
-  const PoolOpts pool_opts = {DESERIALIZER_POOL_SIZE, sizeof(MsgDeserializer), &init_deserializer,
-                              NULL, usr_data};
+  const PoolOpts pool_opts = {DESERIALIZER_POOL_SIZE, sizeof(MsgDeserializer), NULL, NULL,
+                              usr_data};
 
   if (!pictrl_pool_init(&state->deserializer_pool, &pool_opts)) {
     pictrl_log_error("Unable to create deserializer pool\n");
