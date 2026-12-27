@@ -352,6 +352,11 @@ void pictrl_uinput_move_mouse_rel(Uinput *uinput, MouseCoord coords) {
 }
 
 bool pictrl_uinput_type_char(Uinput *uinput, char c) {
+  // Payload bytes can have any value (ex. part of a multi-byte UTF-8 character), but only the ASCII
+  // ones are in the table
+  if ((unsigned char)c >= PICTRL_SIZE(ascii_to_event_codes))
+    return false;
+
   struct input_event ie;
   struct timeval cur_time;
   const size_t ie_sz = sizeof(ie);

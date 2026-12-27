@@ -51,6 +51,17 @@ static int test_all_ascii_chars() {
   return 0;
 }
 
+static int test_non_ascii_chars() {
+  // "é" and "€" in UTF-8, then both ends of the non-ASCII range
+  const char non_ascii[] = "\xC3\xA9\xE2\x82\xAC\x80\xFF";
+  for (size_t i = 0; i < sizeof(non_ascii) - 1; i++) {
+    if (pictrl_uinput_type_char(uinput_keyboard, non_ascii[i])) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 static int test_typing() {
   const char str[] = "echo Hello World!\n";
   return pictrl_uinput_print_str(uinput_keyboard, str) == (sizeof(str) - 1) ? 0 : 1;
@@ -65,6 +76,10 @@ int main() {
       {
           .test_name = "All ASCII characters",
           .test_function = &test_all_ascii_chars,
+      },
+      {
+          .test_name = "Non-ASCII characters are rejected",
+          .test_function = &test_non_ascii_chars,
       },
       {
           .test_name = "Ctrl+G",
