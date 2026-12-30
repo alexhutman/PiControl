@@ -27,7 +27,7 @@ bool pictrl_pool_init(Pool *p, const PoolOpts *opts) {
     }
 
     if (!opts->init_cb)
-      break;
+      continue;
 
     if (opts->init_cb(pool[i], opts->user_data) < 0) {
       for (size_t j = 0; j <= i; j++) {
