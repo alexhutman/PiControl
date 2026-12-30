@@ -49,10 +49,15 @@ static bool initialize_state(Runtime *state) {
 
 static void clean_up_state(Runtime *state) {
   pictrl_queue_close(&state->deserializer_queue);
-  uv_thread_join(&state->writer_thread);
+  assert(state->deserializer_queue.is_closed && "Queue was not closed");
 
+  uv_thread_join(&state->writer_thread);
   pictrl_keyboard_free(state->keyboard);
+
+  assert(state->deserializer_queue.head == state->deserializer_queue.tail &&
+         "Queue was not empty after being closed + joining writer thread");
   pictrl_queue_destroy(&state->deserializer_queue);
+
   assert(state->deserializer_pool.top == state->deserializer_pool.capacity &&
          "Not all deserializers were put back");
   pictrl_pool_destroy(&state->deserializer_pool);

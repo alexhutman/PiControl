@@ -26,7 +26,10 @@ bool pictrl_pool_init(Pool *p, const PoolOpts *opts) {
       return false;
     }
 
-    if (opts->init_cb && opts->init_cb(pool[i], opts->user_data) < 0) {
+    if (!opts->init_cb)
+      break;
+
+    if (opts->init_cb(pool[i], opts->user_data) < 0) {
       for (size_t j = 0; j <= i; j++) {
         if (opts->destroy_cb)
           opts->destroy_cb(pool[j], opts->user_data);
@@ -74,6 +77,14 @@ void *pictrl_pool_checkout(Pool *p) {
   return item;
 }
 
+/*
+ * No race conditions should occur in my use case because the objects' lifecycles are tied to a
+ * queue which properly accounts for them using condvars. I make sure the queue is empty, destroyed,
+ * and that all objects are back in the pool before destroying the pool, as well as the objects
+ * allocated in it. If you are not using the queue, you likely have to add that condvar bookkeeping
+ * to the pool functions to avoid race conditions, e.g. where the pool is being destroyed while some
+ * other thread is waiting to lock it and operate on it.
+ */
 void pictrl_pool_destroy(Pool *p) {
   if (!p)
     return;
