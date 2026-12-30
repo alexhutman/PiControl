@@ -3,8 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MAX_PAYLOAD_SIZE    (UINT8_MAX)
-#define MAX_PICTRL_MSG_SIZE (sizeof(uint8_t) + sizeof(uint8_t) + MAX_PAYLOAD_SIZE)
+#define MAX_PAYLOAD_SIZE (UINT8_MAX)
 
 typedef enum {
   PI_CTRL_HEARTBEAT,   // Client: Send heartbeat so server can disconnect if
@@ -20,9 +19,13 @@ typedef struct {
   uint8_t payload_size;
 } Header;
 
+#define PICTRL_HEADER_SIZE (sizeof(((Header *)NULL)->cmd) + sizeof(((Header *)NULL)->payload_size))
+
 typedef struct {
   Header header;
   uint8_t payload[MAX_PAYLOAD_SIZE];
 } Message;
+
+#define MAX_PICTRL_MSG_SIZE (PICTRL_HEADER_SIZE + sizeof(((Message *)NULL)->payload))
 
 bool pictrl_validate_message(Message *msg);

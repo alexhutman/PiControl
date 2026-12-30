@@ -15,6 +15,4 @@ typedef struct {
   } out;
 } MsgDeserializer;
 
-int pictrl_initialize_deserializer(MsgDeserializer *des);
-
 int pictrl_deserialize_network_data(MsgDeserializer *des);

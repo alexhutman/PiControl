@@ -13,6 +13,9 @@ bool pictrl_queue_init(Queue *q, size_t capacity, size_t item_size) {
     return false;
   void *items = malloc(capacity * item_size);
 
+  if (items == NULL) {
+    return false;
+  }
   if (uv_mutex_init(&q->mutex) < 0) {
     free(items);
     return false;
@@ -29,6 +32,7 @@ bool pictrl_queue_init(Queue *q, size_t capacity, size_t item_size) {
     return false;
   }
 
+  q->is_closed = false;
   q->items = items;
   q->capacity = capacity;
   q->item_size = item_size;

@@ -19,15 +19,10 @@
   #define KEYBOARD_BACKEND PICTRL_BACKEND_UINPUT
 #endif // PICTRL_XDO
 
-static int init_deserializer(void *item, void *user_data) {
-  (void)user_data;
-  return pictrl_initialize_deserializer((MsgDeserializer *)item);
-}
-
 static bool initialize_state(Runtime *state) {
   void *usr_data = NULL;
-  const PoolOpts pool_opts = {DESERIALIZER_POOL_SIZE, sizeof(MsgDeserializer), &init_deserializer,
-                              NULL, usr_data};
+  const PoolOpts pool_opts = {DESERIALIZER_POOL_SIZE, sizeof(MsgDeserializer), NULL, NULL,
+                              usr_data};
 
   if (!pictrl_pool_init(&state->deserializer_pool, &pool_opts)) {
     pictrl_log_error("Unable to create deserializer pool\n");
@@ -54,10 +49,15 @@ static bool initialize_state(Runtime *state) {
 
 static void clean_up_state(Runtime *state) {
   pictrl_queue_close(&state->deserializer_queue);
-  uv_thread_join(&state->writer_thread);
+  assert(state->deserializer_queue.is_closed && "Queue was not closed");
 
+  uv_thread_join(&state->writer_thread);
   pictrl_keyboard_free(state->keyboard);
+
+  assert(state->deserializer_queue.head == state->deserializer_queue.tail &&
+         "Queue was not empty after being closed + joining writer thread");
   pictrl_queue_destroy(&state->deserializer_queue);
+
   assert(state->deserializer_pool.top == state->deserializer_pool.capacity &&
          "Not all deserializers were put back");
   pictrl_pool_destroy(&state->deserializer_pool);
